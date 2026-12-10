@@ -12,8 +12,6 @@
 | `run` | upload + `chmod` + запуск (ELF, sh, EXE), detached или с выводом | выполнение кода |
 | `shell` | интерактивный шелл поверх MCP | RCE на цели |
 
-Порты сканирует **nmap** — он быстрее и точнее. `mcpscan` принимает его XML.
-
 Проверено на реальных реализациях: **FastMCP 4.2.6** (HTTP + SSE), **mcp-proxy** (мост stdio→HTTP для `mcp-server-time/fetch/git`), **mcpo** (Open WebUI, OpenAPI), официальные **server-everything**, **server-filesystem**, **server-memory**, **server-sequential-thinking**, **Kali tools API**, **Ghidra MCP**, **x64dbg MCP**.
 
 ## Установка
@@ -108,9 +106,6 @@ mcpscan run -t http://host:5000 ./p.exe --os windows --remote 'C:\Windows\Temp\p
    - `{"command": ["sh","-c","..."]}` — argv-режим (shell-операторы работают);
    - `{"command": "..."}` — строковый режим (сервер сам режет по пробелам,
      `;` и `|` не работают).
-4. Если нет ни того, ни другого — ошибка со списком найденных инструментов.
-
-Подробно: [docs/execution.md](docs/execution.md).
 
 ## Про `5000/tcp open upnp`
 
@@ -124,18 +119,3 @@ nmap -sV -p5000 --script scripts/mcp-discover.nse 192.168.1.142
 cat scripts/nmap-service-probes.mcp >> /usr/share/nmap/nmap-service-probes
 nmap -sV -p5000 192.168.1.142     # → mcp / kali-api
 ```
-
-## Что находит `scan`
-
-| ID | Severity | Что значит |
-|---|---|---|
-| `TOOL-002` | critical | неаутентифицированный командный эндпоинт (RCE) |
-| `MCP-001` | high | MCP без аутентификации, `tools/list` доступен всем |
-| `MCP-002` | high | инструменты с исполнением команд/файлов |
-| `WEB-001` | medium | CORS `*` |
-| `WEB-002` | medium | открытый HTTP |
-| `TOOL-003` | low | `/health` раскрывает состав инструментов |
-| `TOOL-005` | info | OpenAPI-обвязка отдаёт список инструментов |
-| `MCP-006` | low | Host-валидация обходится подменой Host (`--host-header`) |
-| `MCP-003` | info | перечисление инструментов без авторизации |
-| `MCP-004` | info | MCP требует аутентификацию |
