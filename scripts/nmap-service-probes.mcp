@@ -1,0 +1,20 @@
+# MCP service probes for nmap -sV
+#
+# Install:
+#   cat scripts/nmap-service-probes.mcp >> /usr/share/nmap/nmap-service-probes
+#
+# After that `nmap -sV` labels MCP endpoints as `mcp` instead of `upnp`.
+# The NSE script (scripts/mcp-discover.nse) does the same at scan time and
+# also reports the transport, so use either one.
+
+# Kali tools API / MCP REST bridge: /health exposes a tool inventory
+Probe TCP MCPHealth q|GET /health HTTP/1.1\r\nHost: {Host}\r\nAccept: application/json\r\nConnection: close\r\n\r\n|
+match mcp m|"tools_status"| p|MCP tool API| i|health endpoint discloses installed tools|
+softmatch mcp m|Kali Linux Tools API Server|
+softmatch mcp m|"all_essential_tools_available"|
+
+# Streamable HTTP transport: GET /mcp answers with a JSON-RPC error
+Probe TCP MCPStreamable q|GET /mcp HTTP/1.1\r\nHost: {Host}\r\nAccept: application/json, text/event-stream\r\nMCP-Protocol-Version: 2025-06-18\r\nConnection: close\r\n\r\n|
+match mcp m|jsonRpcError| p|Model Context Protocol| i|streamable HTTP endpoint|
+softmatch mcp m|mcp-session-id|
+softmatch mcp m|Mcp-Session-Id|
